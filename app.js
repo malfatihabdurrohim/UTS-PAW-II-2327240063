@@ -1,4 +1,5 @@
 require('dotenv').config();
+require('dotenv').config({ path: '.env.local' });
 
 const express = require('express');
 const cors = require('cors');
@@ -9,6 +10,9 @@ const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 
 const rentalmobilRoutes = require('./routes/rentalmobilRoutes');
 const kategoriRoutes = require('./routes/kategoriRoutes');
+const authRoutes = require('./routes/authRoutes');
+const kendaraanRoutes = require('./routes/kendaraanRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -17,7 +21,7 @@ const PORT = process.env.PORT || 4000;
 app.use(logger);
 app.use(cors({
   origin: process.env.CORS_ORIGIN || '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
 }));
 app.use(express.json());
 
@@ -28,19 +32,36 @@ app.get('/', (req, res) => {
     NIM: "2327240063",
     topik: "Rental Mobil (dengan MongoDB, Embedding & Referencing)",
     daftar_endpoint: [
+      "POST /auth/login",
+      "POST /auth/register",
+      "GET /auth/me (Perlu Bearer token)",
+      "GET /kendaraan (Katalog publik; tanggal mulai/selesai opsional)",
+      "POST /kendaraan/admin (Perlu Bearer token admin)",
+      "PUT /kendaraan/admin/:id (Perlu Bearer token admin)",
+      "DELETE /kendaraan/admin/:id (Perlu Bearer token admin)",
+      "POST /bookings (Perlu Bearer token konsumen)",
+      "GET /bookings/mine (Perlu Bearer token konsumen)",
+      "POST /bookings/:id/cancel (Perlu Bearer token konsumen)",
+      "GET /bookings (Perlu Bearer token admin)",
+      "PATCH /bookings/:id/status (Perlu Bearer token admin)",
       "GET /rentalmobil",
       "GET /rentalmobil/:id",
-      "POST /rentalmobil (Perlu Header x-api-key)",
-      "PUT /rentalmobil/:id (Perlu Header x-api-key)",
-      "DELETE /rentalmobil/:id (Perlu Header x-api-key)",
+      "POST /rentalmobil (Perlu Bearer token)",
+      "PUT /rentalmobil/:id (Perlu Bearer token)",
+      "DELETE /rentalmobil/:id (Perlu Bearer token)",
       "GET /kategori",
       "GET /kategori/:id",
-      "POST /kategori (Perlu Header x-api-key)"
+      "POST /kategori (Perlu Bearer token)",
+      "PUT /kategori/:id (Perlu Bearer token)",
+      "DELETE /kategori/:id (Perlu Bearer token)"
     ]
   });
 });
 
 // ---------- Route Per Modul ----------
+app.use('/auth', authRoutes);
+app.use('/kendaraan', kendaraanRoutes);
+app.use('/bookings', bookingRoutes);
 app.use('/rentalmobil', rentalmobilRoutes);
 app.use('/kategori', kategoriRoutes);
 

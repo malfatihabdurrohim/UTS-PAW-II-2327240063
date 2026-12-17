@@ -4,23 +4,24 @@ const router = express.Router();
 
 // Controller Rental Mobil
 const kategoriController = require('../controllers/kategoriController');
-
-// Middleware API Key
-const cekApiKey = require('../middlewares/cekApiKey');
+const authenticateBearer = require('../middlewares/authenticateBearer');
+const requireRole = require('../middlewares/requireRole');
 
 // Menampilkan semua data rental mobil
+router.use(authenticateBearer);
+router.use(requireRole('admin'));
 router.get('/', kategoriController.getAll);
 
 // Menampilkan data rental mobil berdasarkan ID
 router.get('/:id', kategoriController.getById);
 
 // Menambahkan data rental mobil
-router.post('/', cekApiKey, kategoriController.create);
+router.post('/', kategoriController.create);
 
 // Mengubah data rental mobil
-router.put('/:id', cekApiKey, kategoriController.update);
+router.put('/:id', kategoriController.update);
 
 // Menghapus data rental mobil
-router.delete('/:id', cekApiKey, kategoriController.remove);
+router.delete('/:id', kategoriController.remove);
 
 module.exports = router;
